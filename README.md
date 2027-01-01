@@ -10,7 +10,7 @@ Cinco calculadoras para saber cuánto corresponde cobrar en Argentina: aguinaldo
 
 - **Aguinaldo:** la mitad del mejor sueldo del semestre, o la parte proporcional a los días trabajados.
 - **Sueldo neto:** el sueldo en mano, con el detalle de jubilación, PAMI y obra social.
-- **Indemnización:** antigüedad, preaviso y aguinaldo sobre el preaviso.
+- **Indemnización:** antigüedad con el tope del convenio, preaviso, integración del mes y aguinaldo, según la Ley 27.802 de 2026.
 - **Vacaciones:** los días según la antigüedad y cuánto se cobra por ellos.
 - **Horas extra:** el total de las horas al 50% y al 100%.
 
@@ -39,5 +39,3 @@ site.config.ts     dirección del sitio y anuncios
 ```
 
 > Los resultados son orientativos. La ley cambia y cada convenio tiene sus reglas: ante una duda, consultá a un profesional.
->
-> **Pendiente:** la calculadora de indemnización todavía toma un período de prueba de 3 meses. Falta actualizarla a las leyes 27.742 (2024) y 27.802 (2026).
