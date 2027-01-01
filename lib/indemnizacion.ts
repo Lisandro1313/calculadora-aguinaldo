@@ -2,6 +2,8 @@
 // de las leyes 27.742 (2024) y 27.802 (vigente desde el 6/3/2026).
 // Texto oficial: https://servicios.infoleg.gob.ar/infolegInternet/anexos/25000-29999/25552/texact.htm
 
+import { diasDelMes, leerFecha, sumarMeses } from "./fechas.ts";
+
 export const VIGENCIA = "2026-03-06";
 
 export type Datos = {
@@ -32,25 +34,6 @@ export type Resultado = {
   sac: number;
   total: number;
 };
-
-// Se trabaja en UTC para que la zona horaria no corra las fechas un día
-function leerFecha(texto: string): Date | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto);
-  if (!m) return null;
-  const fecha = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
-  return fecha.toISOString().slice(0, 10) === texto ? fecha : null;
-}
-
-function diasDelMes(anio: number, mes: number): number {
-  return new Date(Date.UTC(anio, mes + 1, 0)).getUTCDate();
-}
-
-function sumarMeses(fecha: Date, meses: number): Date {
-  const total = fecha.getUTCMonth() + meses;
-  const anio = fecha.getUTCFullYear() + Math.floor(total / 12);
-  const mes = total % 12;
-  return new Date(Date.UTC(anio, mes, Math.min(fecha.getUTCDate(), diasDelMes(anio, mes))));
-}
 
 export function calcularIndemnizacion(datos: Datos): Resultado | null {
   const { sueldo, mesesPrueba = 6, huboPreaviso = false, tope } = datos;
