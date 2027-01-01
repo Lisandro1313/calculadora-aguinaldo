@@ -39,3 +39,5 @@ site.config.ts     dirección del sitio y anuncios
 ```
 
 > Los resultados son orientativos. La ley cambia y cada convenio tiene sus reglas: ante una duda, consultá a un profesional.
+>
+> **Pendiente:** la calculadora de indemnización todavía toma un período de prueba de 3 meses. Falta actualizarla a las leyes 27.742 (2024) y 27.802 (2026).
