@@ -1,225 +1,145 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import AdSlot from "./AdSlot";
-import { calcularIndemnizacion, VIGENCIA } from "@/lib/indemnizacion";
+import { useMemo, useState } from "react";
+import { CampoFecha, CampoNumero, CampoOpciones } from "./Campos";
+import Resultado from "./Resultado";
+import { useHoy } from "./useHoy";
+import {
+  calcularIndemnizacion,
+  VIGENCIA,
+  type Resultado as Indemnizacion,
+} from "@/lib/indemnizacion";
+import { formatearPesos, leerNumero } from "@/lib/numeros";
 
-function formatARS(n: number): string {
-  return n.toLocaleString("es-AR", {
-    style: "currency",
-    currency: "ARS",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+const EN_PRUEBA = "no corresponde en el período de prueba";
+
+function contar(n: number, singular: string, plural: string): string {
+  return `${n} ${n === 1 ? singular : plural}`;
 }
 
-function hoyLocal(): string {
-  const d = new Date();
-  const dos = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
+function notaAntiguedad(r: Indemnizacion): string {
+  if (r.enPrueba) return EN_PRUEBA;
+  return `${r.periodos} × ${formatearPesos(r.base)}${r.topeAplicado ? ", con tope" : ""}`;
+}
+
+function notaPreaviso(r: Indemnizacion, huboPreaviso: boolean): string {
+  if (r.enPrueba) return EN_PRUEBA;
+  if (huboPreaviso) return "ya te avisaron con tiempo";
+  return r.mesesPreaviso === 1 ? "1 mes, hasta 5 años" : "2 meses, más de 5 años";
 }
 
 export default function CalculadoraIndemnizacion() {
-  const [sueldo, setSueldo] = useState<string>("");
-  const [ingreso, setIngreso] = useState<string>("");
+  const hoy = useHoy();
+  const [sueldo, setSueldo] = useState("");
+  const [ingreso, setIngreso] = useState("");
+  const [despidoElegido, setDespidoElegido] = useState<string | null>(null);
+  const [mesesPrueba, setMesesPrueba] = useState("6");
+  const [preaviso, setPreaviso] = useState("no");
+  const [tope, setTope] = useState("");
 
-  const [despido, setDespido] = useState<string>("");
-  const [mesesPrueba, setMesesPrueba] = useState<6 | 8 | 12>(6);
-  const [huboPreaviso, setHuboPreaviso] = useState(false);
-  const [tope, setTope] = useState<string>("");
+  const despido = despidoElegido ?? hoy;
+  const huboPreaviso = preaviso === "si";
 
-  // La fecha de hoy se carga en el navegador, no al compilar la página
-  useEffect(() => setDespido(hoyLocal()), []);
+  const datos = useMemo(() => {
+    const r = calcularIndemnizacion({
+      sueldo: leerNumero(sueldo) ?? 0,
+      ingreso,
+      despido,
+      mesesPrueba: Number(mesesPrueba) as 6 | 8 | 12,
+      huboPreaviso,
+      tope: leerNumero(tope) ?? undefined,
+    });
+    if (!r) return null;
 
-  const r = useMemo(
-    () =>
-      calcularIndemnizacion({
-        sueldo: parseFloat(sueldo),
-        ingreso,
-        despido,
-        mesesPrueba,
-        huboPreaviso,
-        tope: parseFloat(tope) || undefined,
-      }),
-    [sueldo, ingreso, despido, mesesPrueba, huboPreaviso, tope]
-  );
+    return {
+      titulo: "Indemnización estimada",
+      importe: formatearPesos(r.total),
+      aclaracion: `Antigüedad: ${contar(r.anios, "año", "años")} y ${contar(r.meses, "mes", "meses")}`,
+      filas: [
+        { nombre: "Por antigüedad", nota: notaAntiguedad(r), valor: formatearPesos(r.antiguedad) },
+        {
+          nombre: "Preaviso",
+          nota: notaPreaviso(r, huboPreaviso),
+          valor: formatearPesos(r.preaviso),
+        },
+        {
+          nombre: "Integración del mes",
+          nota: `${contar(r.diasIntegracion, "día", "días")} hasta fin de mes`,
+          valor: formatearPesos(r.integracion),
+        },
+        {
+          nombre: "Aguinaldo",
+          nota: "un doceavo del preaviso y la integración",
+          valor: formatearPesos(r.sac),
+        },
+      ],
+      total: { nombre: "Total", valor: formatearPesos(r.total) },
+    };
+  }, [sueldo, ingreso, despido, mesesPrueba, huboPreaviso, tope]);
 
-  const aviso =
-    despido && despido < VIGENCIA
-      ? "Para despidos anteriores al 6/3/2026 regían otras reglas: esta calculadora no los cubre."
-      : ingreso && despido && despido < ingreso
-        ? "La fecha de despido no puede ser anterior a la de ingreso."
-        : "Ingresá tu sueldo y la fecha de ingreso";
+  let aviso = "Completá tu sueldo y la fecha en que entraste.";
+  if (despido && despido < VIGENCIA) {
+    aviso = "Para despidos anteriores al 6/3/2026 regían otras reglas: esta calculadora no los cubre.";
+  } else if (ingreso && despido && despido < ingreso) {
+    aviso = "La fecha de despido no puede ser anterior a la de ingreso.";
+  }
 
   return (
-    <>
+    <div className="calculator">
       <div className="card">
-        <div className="field">
-          <label htmlFor="sueldo">
-            Mejor sueldo BRUTO mensual
-            <span className="hint"> — el mejor mes del último año, sin contar aguinaldo ni vacaciones</span>
-          </label>
-          <div className="input-money">
-            <span>$</span>
-            <input
-              id="sueldo"
-              type="number"
-              inputMode="decimal"
-              placeholder="Ej: 850000"
-              value={sueldo}
-              onChange={(e) => setSueldo(e.target.value)}
-              min="0"
-            />
-          </div>
-        </div>
-
-        <div className="field">
-          <label htmlFor="ingreso">Fecha de ingreso al trabajo</label>
-          <input
-            id="ingreso"
-            type="date"
+        <CampoNumero
+          pesos
+          etiqueta="Mejor sueldo bruto mensual"
+          ayuda="Del último año, sin contar aguinaldo ni vacaciones."
+          placeholder="850.000"
+          value={sueldo}
+          onChange={setSueldo}
+        />
+        <div className="row">
+          <CampoFecha
+            etiqueta="Fecha de ingreso"
             value={ingreso}
-            max={despido || undefined}
-            onChange={(e) => setIngreso(e.target.value)}
+            max={despido}
+            onChange={setIngreso}
           />
-        </div>
-
-        <div className="field">
-          <label htmlFor="despido">Fecha del despido</label>
-          <input
-            id="despido"
-            type="date"
+          <CampoFecha
+            etiqueta="Fecha del despido"
             value={despido}
             min={VIGENCIA}
-            onChange={(e) => setDespido(e.target.value)}
+            onChange={setDespidoElegido}
           />
         </div>
+        <CampoOpciones
+          etiqueta="¿Te avisaron con la anticipación que marca la ley?"
+          value={preaviso}
+          onChange={setPreaviso}
+        >
+          <option value="no">No, fue sin aviso previo</option>
+          <option value="si">Sí, 1 o 2 meses antes</option>
+        </CampoOpciones>
 
-        <div className="field">
-          <label htmlFor="preaviso">¿Te avisaron con la anticipación que marca la ley?</label>
-          <select
-            id="preaviso"
-            value={huboPreaviso ? "si" : "no"}
-            onChange={(e) => setHuboPreaviso(e.target.value === "si")}
-          >
-            <option value="no">No, fue sin aviso previo</option>
-            <option value="si">Sí, con 1 o 2 meses de anticipación</option>
-          </select>
-        </div>
-
-        <div className="field">
-          <label htmlFor="prueba">
-            Período de prueba
-            <span className="hint"> — cambia solo si tu convenio lo amplía</span>
-          </label>
-          <select
-            id="prueba"
+        <details className="optional">
+          <summary>Datos de tu convenio (opcional)</summary>
+          <CampoOpciones
+            etiqueta="Período de prueba"
+            ayuda="El convenio puede ampliarlo: 8 meses en empresas de 6 a 100 personas, 1 año en las de hasta 5."
             value={mesesPrueba}
-            onChange={(e) => setMesesPrueba(Number(e.target.value) as 6 | 8 | 12)}
+            onChange={setMesesPrueba}
           >
-            <option value={6}>6 meses (lo general)</option>
-            <option value={8}>8 meses (convenio, empresas de 6 a 100 personas)</option>
-            <option value={12}>1 año (convenio, empresas de hasta 5 personas)</option>
-          </select>
-        </div>
-
-        <div className="field">
-          <label htmlFor="tope">
-            Tope de tu convenio
-            <span className="hint"> — opcional: tres veces su salario promedio</span>
-          </label>
-          <div className="input-money">
-            <span>$</span>
-            <input
-              id="tope"
-              type="number"
-              inputMode="decimal"
-              placeholder="Si no lo sabés, dejalo vacío"
-              value={tope}
-              onChange={(e) => setTope(e.target.value)}
-              min="0"
-            />
-          </div>
-        </div>
-
-        {r ? (
-          <>
-            <div className="result">
-              <div className="label">Indemnización estimada total</div>
-              <div className="amount">{formatARS(r.total)}</div>
-              <div className="detail">
-                Antigüedad: {r.anios} año(s) y {r.meses} mes(es)
-              </div>
-            </div>
-
-            <table className="breakdown">
-              <tbody>
-                <tr>
-                  <td>
-                    Indemnización por antigüedad
-                    <br />
-                    <span style={{ color: "var(--muted)", fontSize: 13 }}>
-                      {r.enPrueba
-                        ? "No corresponde (período de prueba)"
-                        : `${r.periodos} × ${formatARS(r.base)}${r.topeAplicado ? " (con tope)" : ""} — art. 245 LCT`}
-                    </span>
-                  </td>
-                  <td className="amt">{formatARS(r.antiguedad)}</td>
-                </tr>
-                <tr>
-                  <td>
-                    Preaviso
-                    <br />
-                    <span style={{ color: "var(--muted)", fontSize: 13 }}>
-                      {r.enPrueba
-                        ? "No corresponde (período de prueba)"
-                        : huboPreaviso
-                          ? "Ya te avisaron con tiempo"
-                          : r.mesesPreaviso === 1
-                            ? "1 mes (hasta 5 años de antigüedad)"
-                            : "2 meses (más de 5 años de antigüedad)"}
-                    </span>
-                  </td>
-                  <td className="amt">{formatARS(r.preaviso)}</td>
-                </tr>
-                <tr>
-                  <td>
-                    Integración del mes de despido
-                    <br />
-                    <span style={{ color: "var(--muted)", fontSize: 13 }}>
-                      {r.diasIntegracion} día(s) hasta fin de mes — art. 233 LCT
-                    </span>
-                  </td>
-                  <td className="amt">{formatARS(r.integracion)}</td>
-                </tr>
-                <tr>
-                  <td>
-                    Aguinaldo sobre esos conceptos
-                    <br />
-                    <span style={{ color: "var(--muted)", fontSize: 13 }}>
-                      Una doceava parte del preaviso y la integración
-                    </span>
-                  </td>
-                  <td className="amt">{formatARS(r.sac)}</td>
-                </tr>
-                <tr className="total-row">
-                  <td>Total estimado</td>
-                  <td className="amt">{formatARS(r.total)}</td>
-                </tr>
-              </tbody>
-            </table>
-          </>
-        ) : (
-          <div className="result empty">
-            <div className="amount">Completá los datos 👆</div>
-            <div className="detail">
-              {aviso}
-            </div>
-          </div>
-        )}
+            <option value="6">6 meses (lo general)</option>
+            <option value="8">8 meses</option>
+            <option value="12">1 año</option>
+          </CampoOpciones>
+          <CampoNumero
+            pesos
+            etiqueta="Tope del convenio"
+            ayuda="Tres veces su salario promedio. Si no lo sabés, dejalo vacío."
+            value={tope}
+            onChange={setTope}
+          />
+        </details>
       </div>
-
-      <AdSlot slot="top" />
-    </>
+      <Resultado datos={datos} aviso={aviso} />
+    </div>
   );
 }

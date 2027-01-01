@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { siteConfig } from "@/site.config";
+import Encabezado from "@/components/Encabezado";
 import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
@@ -16,13 +17,7 @@ export default function Page() {
 
   return (
     <>
-      <header className="site-header">
-        <div className="container">
-          <span className="badge">🇦🇷 Sobre nosotros</span>
-          <h1>Sobre el sitio</h1>
-          <p>Calculadoras laborales claras, gratuitas y pensadas para Argentina.</p>
-        </div>
-      </header>
+      <Encabezado titulo="Sobre el sitio" bajada="Calculadoras laborales claras, gratuitas y pensadas para Argentina." />
 
       <main className="container">
         <section className="content">
@@ -35,7 +30,7 @@ export default function Page() {
             planillas de cálculo.
           </p>
           <p>Hoy podés usar:</p>
-          <ul style={{ margin: "0 0 12px 20px", color: "#334155" }}>
+          <ul>
             <li>
               <Link href="/">Calculadora de Aguinaldo (SAC)</Link> — cuánto
               cobrás de aguinaldo, completo o proporcional.

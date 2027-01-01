@@ -1,131 +1,99 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import AdSlot from "./AdSlot";
+import { CampoFecha, CampoNumero, CampoOpciones } from "./Campos";
+import Resultado from "./Resultado";
+import { useHoy } from "./useHoy";
+import { formatearPesos, leerNumero } from "@/lib/numeros";
+import { calcularVacaciones } from "@/lib/vacaciones";
 
-function formatARS(n: number): string {
-  return n.toLocaleString("es-AR", {
-    style: "currency",
-    currency: "ARS",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+// Las vacaciones de un año se toman hasta el 30 de abril del siguiente (art. 154)
+function anioDeVacaciones(hoy: string): number {
+  const [anio, mes] = hoy.split("-").map(Number);
+  return mes <= 4 ? anio - 1 : anio;
 }
 
 export default function CalculadoraVacaciones() {
-  const [sueldo, setSueldo] = useState<string>("");
-  const [ingreso, setIngreso] = useState<string>("");
+  const hoy = useHoy();
+  const [sueldo, setSueldo] = useState("");
+  const [ingreso, setIngreso] = useState("");
+  const [diasPorSemana, setDiasPorSemana] = useState("5");
+  const [anioElegido, setAnioElegido] = useState("");
 
-  const r = useMemo(() => {
-    const s = parseFloat(sueldo.replace(",", "."));
-    if (!s || s <= 0 || !ingreso) return null;
+  const anioActual = Number(hoy.slice(0, 4));
+  const anio = Number(anioElegido) || anioDeVacaciones(hoy);
 
-    const fIngreso = new Date(ingreso);
-    const hoy = new Date();
-    if (isNaN(fIngreso.getTime()) || fIngreso > hoy) return null;
+  const datos = useMemo(() => {
+    const r = calcularVacaciones({
+      ingreso,
+      anio,
+      diasPorSemana: Number(diasPorSemana),
+      sueldo: leerNumero(sueldo) ?? 0,
+    });
+    if (!r) return null;
 
-    // Antigüedad en años (al 31/12 del año en curso, según LCT)
-    const finAnio = new Date(hoy.getFullYear(), 11, 31);
-    let meses =
-      (finAnio.getFullYear() - fIngreso.getFullYear()) * 12 +
-      (finAnio.getMonth() - fIngreso.getMonth());
-    if (finAnio.getDate() < fIngreso.getDate()) meses -= 1;
-    if (meses < 0) meses = 0;
-    const anios = meses / 12;
+    return {
+      titulo: `Tus vacaciones de ${anio}`,
+      importe: r.dias === 1 ? "1 día" : `${r.dias} días`,
+      aclaracion: r.proporcional
+        ? `Uno cada 20 trabajados: son ${r.trabajados} hasta el 31 de diciembre`
+        : "Días corridos, según tu antigüedad al 31 de diciembre",
+      filas: [
+        { nombre: "Valor de cada día", nota: "sueldo ÷ 25", valor: formatearPesos(r.valorDia) },
+      ],
+      total: { nombre: "Cobrás por esos días, en bruto", valor: formatearPesos(r.monto) },
+    };
+  }, [sueldo, ingreso, diasPorSemana, anio]);
 
-    // Días de vacaciones según antigüedad (art. 150 LCT)
-    let dias: number;
-    let bracket: string;
-    if (anios < 5) {
-      dias = 14;
-      bracket = "Hasta 5 años de antigüedad";
-    } else if (anios < 10) {
-      dias = 21;
-      bracket = "De 5 a 10 años de antigüedad";
-    } else if (anios < 20) {
-      dias = 28;
-      bracket = "De 10 a 20 años de antigüedad";
-    } else {
-      dias = 35;
-      bracket = "Más de 20 años de antigüedad";
-    }
-
-    // Valor del día de vacaciones: sueldo / 25 (art. 155 LCT)
-    const valorDia = s / 25;
-    const monto = valorDia * dias;
-
-    return { dias, bracket, valorDia, monto };
-  }, [sueldo, ingreso]);
+  const aviso =
+    ingreso > `${anio}-12-31`
+      ? `Entraste después de ${anio}: elegí otro año.`
+      : "Completá tu sueldo y la fecha en que entraste.";
 
   return (
-    <>
+    <div className="calculator">
       <div className="card">
-        <div className="field">
-          <label htmlFor="sueldo">
-            Tu sueldo BRUTO mensual
-            <span className="hint"> — para calcular cuánto cobrás</span>
-          </label>
-          <div className="input-money">
-            <span>$</span>
-            <input
-              id="sueldo"
-              type="number"
-              inputMode="decimal"
-              placeholder="Ej: 850000"
-              value={sueldo}
-              onChange={(e) => setSueldo(e.target.value)}
-              min="0"
-            />
-          </div>
+        <CampoNumero
+          pesos
+          etiqueta="Sueldo bruto mensual"
+          ayuda="El que cobrás al salir de vacaciones."
+          placeholder="850.000"
+          value={sueldo}
+          onChange={setSueldo}
+        />
+        <CampoFecha
+          etiqueta="Fecha de ingreso al trabajo"
+          value={ingreso}
+          max={hoy && `${anioActual}-12-31`}
+          onChange={setIngreso}
+        />
+        <div className="row">
+          <CampoOpciones
+            etiqueta="Vacaciones del año"
+            ayuda="Se toman entre octubre y abril del año siguiente."
+            value={hoy && String(anio)}
+            onChange={setAnioElegido}
+          >
+            {hoy && (
+              <>
+                <option value={anioActual - 1}>{anioActual - 1}</option>
+                <option value={anioActual}>{anioActual}</option>
+              </>
+            )}
+          </CampoOpciones>
+          <CampoOpciones
+            etiqueta="Días de trabajo por semana"
+            ayuda="Cuenta solo si trabajaste menos de medio año."
+            value={diasPorSemana}
+            onChange={setDiasPorSemana}
+          >
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </CampoOpciones>
         </div>
-
-        <div className="field">
-          <label htmlFor="ingreso">Fecha de ingreso al trabajo</label>
-          <input
-            id="ingreso"
-            type="date"
-            value={ingreso}
-            max={new Date().toISOString().slice(0, 10)}
-            onChange={(e) => setIngreso(e.target.value)}
-          />
-        </div>
-
-        {r ? (
-          <>
-            <div className="result">
-              <div className="label">Te corresponden</div>
-              <div className="amount">{r.dias} días</div>
-              <div className="detail">{r.bracket}</div>
-            </div>
-
-            <table className="breakdown">
-              <tbody>
-                <tr>
-                  <td>Valor de cada día (sueldo ÷ 25)</td>
-                  <td className="amt">{formatARS(r.valorDia)}</td>
-                </tr>
-                <tr>
-                  <td>Días de vacaciones</td>
-                  <td className="amt">{r.dias} días</td>
-                </tr>
-                <tr className="total-row">
-                  <td>Total a cobrar de vacaciones</td>
-                  <td className="amt">{formatARS(r.monto)}</td>
-                </tr>
-              </tbody>
-            </table>
-          </>
-        ) : (
-          <div className="result empty">
-            <div className="amount">Completá los datos 👆</div>
-            <div className="detail">
-              Ingresá tu sueldo y la fecha de ingreso
-            </div>
-          </div>
-        )}
       </div>
-
-      <AdSlot slot="top" />
-    </>
+      <Resultado datos={datos} aviso={aviso} />
+    </div>
   );
 }

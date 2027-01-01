@@ -11,8 +11,7 @@ declare global {
 
 /**
  * Bloque de anuncio de AdSense.
- * Si todavía no configuraste tu ID en site.config.ts, muestra un placeholder
- * gris (así ves dónde va el anuncio sin romper nada).
+ * No muestra nada hasta que el bloque tenga su ID en site.config.ts.
  */
 export default function AdSlot({ slot }: { slot: keyof typeof siteConfig.adSlots }) {
   const client = siteConfig.adsenseClientId;
@@ -28,16 +27,7 @@ export default function AdSlot({ slot }: { slot: keyof typeof siteConfig.adSlots
     }
   }, [ready]);
 
-  if (!ready) {
-    return (
-      <div className="ad-slot">
-        <div className="ad-placeholder">
-          📢 Espacio para anuncio ({slot}) — se activa cuando cargues tu ID de
-          AdSense en <code>site.config.ts</code>
-        </div>
-      </div>
-    );
-  }
+  if (!ready) return null;
 
   return (
     <div className="ad-slot">

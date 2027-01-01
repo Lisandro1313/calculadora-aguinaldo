@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { siteConfig } from "@/site.config";
+import Encabezado from "@/components/Encabezado";
 import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
@@ -16,13 +17,7 @@ export default function Page() {
 
   return (
     <>
-      <header className="site-header">
-        <div className="container">
-          <span className="badge">✉️ Contacto</span>
-          <h1>Contacto</h1>
-          <p>Estamos para ayudarte a mejorar el sitio.</p>
-        </div>
-      </header>
+      <Encabezado titulo="Contacto" bajada="Errores, dudas o ideas para el sitio." />
 
       <main className="container">
         <section className="content">
@@ -34,12 +29,12 @@ export default function Page() {
             mensajes en la medida de lo posible.
           </p>
 
-          <div className="formula-box" style={{ textAlign: "center" }}>
-            📧 <a href={`mailto:${email}`} style={{ color: "#7dd3fc" }}>{email}</a>
-          </div>
+          <p>
+            <a href={`mailto:${email}`}>{email}</a>
+          </p>
 
           <h2>¿Para qué nos podés escribir?</h2>
-          <ul style={{ margin: "0 0 12px 20px", color: "#334155" }}>
+          <ul>
             <li>Reportar un error o un resultado que no cierra.</li>
             <li>Sugerir una calculadora o una función nueva.</li>
             <li>Consultas sobre cómo usar las herramientas.</li>

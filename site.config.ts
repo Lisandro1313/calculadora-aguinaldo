@@ -7,6 +7,9 @@ export const siteConfig = {
   // URL final de tu sitio (cambialo si después comprás un dominio propio, ej: https://calculadoraaguinaldo.com.ar)
   url: "https://calculadora-aguinaldo.vercel.app",
 
+  // Año que se muestra en los títulos. Se actualiza con cada publicación.
+  anio: new Date().getFullYear(),
+
   // Email de contacto que aparece en la página de Contacto y la Política de Privacidad.
   contactEmail: "lism.etcheverry@gmail.com",
 

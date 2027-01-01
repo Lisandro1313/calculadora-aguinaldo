@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/site.config";
+import Encabezado from "@/components/Encabezado";
 import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
@@ -15,13 +16,7 @@ export default function Page() {
 
   return (
     <>
-      <header className="site-header">
-        <div className="container">
-          <span className="badge">Información legal</span>
-          <h1>Política de Privacidad</h1>
-          <p>Cómo tratamos tus datos y por qué este sitio respeta tu privacidad.</p>
-        </div>
-      </header>
+      <Encabezado titulo="Política de Privacidad" bajada="Cómo tratamos tus datos." />
 
       <main className="container">
         <section className="content">
@@ -30,7 +25,7 @@ export default function Page() {
             nos tomamos en serio tu privacidad. Esta política explica de forma
             clara qué información se recopila cuando usás el sitio, con qué fin y
             qué control tenés sobre ella. Última actualización:{" "}
-            <strong>junio de 2026</strong>.
+            <strong>enero de 2027</strong>.
           </p>
 
           <h2>1. Los cálculos se hacen en tu navegador</h2>
@@ -39,8 +34,9 @@ export default function Page() {
             vacaciones y horas extra) funcionan <strong>localmente en tu
             dispositivo</strong>. Los montos que ingresás —tu sueldo, tus días
             trabajados, etc.— <strong>no se envían a ningún servidor</strong>, no
-            se guardan y no se comparten con nadie. Cuando cerrás o recargás la
-            página, esa información desaparece.
+            se guardan y no quedan en la dirección de la página. Salen de ahí solo si
+            vos tocás "Copiar" o "Compartir". Cuando cerrás o recargás la página,
+            esa información desaparece.
           </p>
 
           <h2>2. Datos que sí se recopilan</h2>
@@ -50,7 +46,7 @@ export default function Page() {
             automática es la habitual de cualquier sitio web y de las
             herramientas de medición y publicidad de terceros:
           </p>
-          <ul style={{ margin: "0 0 12px 20px", color: "#334155" }}>
+          <ul>
             <li>
               Datos técnicos anónimos: tipo de dispositivo, navegador, sistema
               operativo y páginas visitadas.
@@ -77,7 +73,7 @@ export default function Page() {
             anuncios. Para ello, Google y sus socios pueden usar cookies para
             mostrarte avisos basados en tus visitas a este y otros sitios web.
           </p>
-          <ul style={{ margin: "0 0 12px 20px", color: "#334155" }}>
+          <ul>
             <li>
               Google utiliza la <strong>cookie DART</strong> y otros
               identificadores para publicar anuncios según tus intereses.

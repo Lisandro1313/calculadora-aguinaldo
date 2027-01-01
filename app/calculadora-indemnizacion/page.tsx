@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import CalculadoraIndemnizacion from "@/components/CalculadoraIndemnizacion";
-import ToolsNav from "@/components/ToolsNav";
-import AdSlot from "@/components/AdSlot";
-import SiteFooter from "@/components/SiteFooter";
+import PaginaCalculadora from "@/components/PaginaCalculadora";
+import { siteConfig } from "@/site.config";
 
 export const metadata: Metadata = {
   title:
-    "Calculadora de Indemnización por Despido 2026 | Cuánto me corresponde (Argentina)",
+    `Calculadora de Indemnización por Despido ${siteConfig.anio} | Cuánto me corresponde (Argentina)`,
   description:
     "Calculá tu indemnización por despido sin causa en Argentina. Actualizada con la Ley 27.802: antigüedad, tope, preaviso e integración del mes. Gratis y con el detalle.",
   keywords: [
@@ -20,7 +19,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/calculadora-indemnizacion" },
   openGraph: {
-    title: "Calculadora de Indemnización por Despido 2026 (Argentina)",
+    title: `Calculadora de Indemnización por Despido ${siteConfig.anio} (Argentina)`,
     description:
       "Calculá cuánto te corresponde por despido sin causa: antigüedad, preaviso, integración y SAC.",
     url: "/calculadora-indemnizacion",
@@ -57,130 +56,85 @@ const faqs = [
 ];
 
 export default function Page() {
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
-
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
-
-      <header className="site-header">
-        <div className="container">
-          <span className="badge">🇦🇷 Argentina · 2026</span>
-          <h1>Calculadora de Indemnización por Despido</h1>
-          <p>
-            Calculá cuánto te corresponde por un despido sin causa. Gratis y al
-            instante.
-          </p>
+    <PaginaCalculadora
+      ruta="/calculadora-indemnizacion"
+      titulo="Calculadora de Indemnización"
+      bajada="Cuánto te corresponde por un despido sin causa."
+      calculadora={<CalculadoraIndemnizacion />}
+      faqs={faqs}
+      disclaimer="Cálculo estimado con fines informativos. No reemplaza el asesoramiento de un abogado laboral ni la liquidación final oficial."
+    >
+      <section className="content">
+        <h2>¿Cómo se calcula la indemnización por despido?</h2>
+        <p>
+          Cuando te despiden <strong>sin causa</strong>, la ley argentina (LCT)
+          te reconoce varios conceptos. Los principales son:
+        </p>
+        <h3>1. Indemnización por antigüedad (art. 245)</h3>
+        <div className="formula-box">
+          <b>Mejor sueldo bruto</b> × años trabajados (con el tope del convenio)
         </div>
-      </header>
+        <p>
+          Un sueldo por cada año, y uno como mínimo. Las fracciones mayores a 3
+          meses cuentan como un año completo. Empieza a corresponder después del
+          período de prueba, que es de 6 meses.
+        </p>
+        <h3>2. Preaviso</h3>
+        <p>
+          Si no te avisaron con tiempo: 1 mes de sueldo hasta los 5 años de
+          antigüedad, o 2 meses si los superás.
+        </p>
+        <h3>3. Integración del mes de despido</h3>
+        <p>
+          Si te despiden sin preaviso antes de fin de mes, te pagan también los
+          días que faltan para terminarlo.
+        </p>
+        <h3>4. Aguinaldo sobre el preaviso y la integración</h3>
+        <p>Una doceava parte de esos dos conceptos.</p>
+        <p>
+          Fuente:{" "}
+          <a
+            href="https://servicios.infoleg.gob.ar/infolegInternet/anexos/25000-29999/25552/texact.htm"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ley de Contrato de Trabajo, texto actualizado
+          </a>{" "}
+          (artículos 92 bis, 231, 232, 233 y 245).
+        </p>
+      </section>
 
-      <main className="container">
-        <CalculadoraIndemnizacion />
-
-        <section className="content">
-          <h2>¿Cómo se calcula la indemnización por despido?</h2>
-          <p>
-            Cuando te despiden <strong>sin causa</strong>, la ley argentina (LCT)
-            te reconoce varios conceptos. Los principales son:
-          </p>
-          <h3>1. Indemnización por antigüedad (art. 245)</h3>
-          <div className="formula-box">
-            <b>Mejor sueldo bruto</b> × años trabajados (con el tope del convenio)
-          </div>
-          <p>
-            Un sueldo por cada año, y uno como mínimo. Las fracciones mayores a 3
-            meses cuentan como un año completo. Empieza a corresponder después del
-            período de prueba, que es de 6 meses.
-          </p>
-          <h3>2. Preaviso</h3>
-          <p>
-            Si no te avisaron con tiempo: 1 mes de sueldo hasta los 5 años de
-            antigüedad, o 2 meses si los superás.
-          </p>
-          <h3>3. Integración del mes de despido</h3>
-          <p>
-            Si te despiden sin preaviso antes de fin de mes, te pagan también los
-            días que faltan para terminarlo.
-          </p>
-          <h3>4. Aguinaldo sobre el preaviso y la integración</h3>
-          <p>Una doceava parte de esos dos conceptos.</p>
-          <p>
-            Fuente:{" "}
-            <a
-              href="https://servicios.infoleg.gob.ar/infolegInternet/anexos/25000-29999/25552/texact.htm"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Ley de Contrato de Trabajo, texto actualizado
-            </a>{" "}
-            (artículos 92 bis, 231, 232, 233 y 245).
-          </p>
-        </section>
-
-        <section className="content">
-          <h2>Ejemplo práctico</h2>
-          <p>
-            Imaginá un trabajador con <strong>3 años y 8 meses</strong> de
-            antigüedad, despedido sin causa ni aviso el último día del mes, cuyo mejor sueldo bruto fue de{" "}
-            <strong>$800.000</strong>:
-          </p>
-          <ul style={{ margin: "0 0 12px 20px", color: "#334155" }}>
-            <li>
-              <strong>Antigüedad (art. 245):</strong> 3 años + una fracción mayor
-              a 3 meses = 4 sueldos → $800.000 × 4 = <strong>$3.200.000</strong>.
-            </li>
-            <li>
-              <strong>Preaviso:</strong> tiene menos de 5 años, así que es 1
-              sueldo = <strong>$800.000</strong>.
-            </li>
-            <li>
-              <strong>SAC sobre el preaviso:</strong> $800.000 ÷ 12 ≈{" "}
-              <strong>$66.667</strong>.
-            </li>
-          </ul>
-          <div className="formula-box">
-            Total ≈ $3.200.000 + $800.000 + $66.667 = <b>$4.066.667</b>
-          </div>
-          <p>
-            Este es un cálculo orientativo de los conceptos principales; podrían
-            sumarse los días trabajados, las vacaciones no gozadas y el aguinaldo
-            del semestre.
-          </p>
-        </section>
-
-        <AdSlot slot="inline" />
-
-        <section className="content faq">
-          <h2>Preguntas frecuentes</h2>
-          {faqs.map((f) => (
-            <details key={f.q}>
-              <summary>{f.q}</summary>
-              <p>{f.a}</p>
-            </details>
-          ))}
-        </section>
-
-        <h2 style={{ fontSize: 18, margin: "10px 0 0" }}>Otras calculadoras</h2>
-        <ToolsNav actual="/calculadora-indemnizacion" />
-
-        <AdSlot slot="bottom" />
-      </main>
-
-      <SiteFooter
-        nombre="Calculadora de Indemnización"
-        disclaimer="Cálculo estimado con fines informativos. No reemplaza el asesoramiento de un abogado laboral ni la liquidación final oficial."
-      />
-    </>
+      <section className="content">
+        <h2>Ejemplo práctico</h2>
+        <p>
+          Imaginá un trabajador con <strong>3 años y 8 meses</strong> de
+          antigüedad, despedido sin causa ni aviso el último día del mes, cuyo mejor sueldo bruto fue de{" "}
+          <strong>$800.000</strong>:
+        </p>
+        <ul>
+          <li>
+            <strong>Antigüedad (art. 245):</strong> 3 años + una fracción mayor
+            a 3 meses = 4 sueldos → $800.000 × 4 = <strong>$3.200.000</strong>.
+          </li>
+          <li>
+            <strong>Preaviso:</strong> tiene menos de 5 años, así que es 1
+            sueldo = <strong>$800.000</strong>.
+          </li>
+          <li>
+            <strong>SAC sobre el preaviso:</strong> $800.000 ÷ 12 ≈{" "}
+            <strong>$66.667</strong>.
+          </li>
+        </ul>
+        <div className="formula-box">
+          Total ≈ $3.200.000 + $800.000 + $66.667 = <b>$4.066.667</b>
+        </div>
+        <p>
+          Este es un cálculo orientativo de los conceptos principales; podrían
+          sumarse los días trabajados, las vacaciones no gozadas y el aguinaldo
+          del semestre.
+        </p>
+      </section>
+    </PaginaCalculadora>
   );
 }

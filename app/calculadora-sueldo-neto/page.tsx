@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import CalculadoraSueldoNeto from "@/components/CalculadoraSueldoNeto";
-import ToolsNav from "@/components/ToolsNav";
-import AdSlot from "@/components/AdSlot";
-import SiteFooter from "@/components/SiteFooter";
+import PaginaCalculadora from "@/components/PaginaCalculadora";
+import { siteConfig } from "@/site.config";
 
 export const metadata: Metadata = {
-  title: "Calculadora de Sueldo Neto 2026 | De Bruto a En Mano (Argentina)",
+  title: `Calculadora de Sueldo Neto ${siteConfig.anio} | De Bruto a En Mano (Argentina)`,
   description:
     "Calculá tu sueldo neto (en mano) a partir del bruto. Descuentos de ley: jubilación 11%, PAMI 3% y obra social 3%. Gratis, al instante y para Argentina.",
   keywords: [
@@ -18,7 +17,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/calculadora-sueldo-neto" },
   openGraph: {
-    title: "Calculadora de Sueldo Neto 2026 (Argentina)",
+    title: `Calculadora de Sueldo Neto ${siteConfig.anio} (Argentina)`,
     description:
       "De sueldo bruto a sueldo en mano en segundos. Descuentos de ley incluidos.",
     url: "/calculadora-sueldo-neto",
@@ -38,7 +37,7 @@ const faqs = [
   },
   {
     q: "¿Este cálculo incluye el Impuesto a las Ganancias?",
-    a: "No. Esta calculadora muestra los descuentos de ley (17%) que tienen todos los empleados. El Impuesto a las Ganancias solo lo pagan los sueldos más altos que superan un mínimo no imponible, y varía según tu situación familiar y deducciones. Si tu sueldo está por debajo de ese mínimo, este es tu neto real.",
+    a: "No. Esta calculadora muestra los descuentos de ley (17%) que tienen todos los empleados. El Impuesto a las Ganancias solo lo pagan los sueldos más altos que superan un mínimo no imponible, y varía según tu situación familiar y deducciones. Tampoco incluye la cuota sindical ni otros descuentos de tu convenio: mirá tu recibo.",
   },
   {
     q: "¿El aguinaldo también tiene descuentos?",
@@ -47,118 +46,73 @@ const faqs = [
 ];
 
 export default function Page() {
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
-
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
-
-      <header className="site-header">
-        <div className="container">
-          <span className="badge">🇦🇷 Argentina · 2026</span>
-          <h1>Calculadora de Sueldo Neto</h1>
-          <p>
-            Pasá tu sueldo bruto a sueldo en mano en segundos. Gratis y al
-            instante.
-          </p>
+    <PaginaCalculadora
+      ruta="/calculadora-sueldo-neto"
+      titulo="Calculadora de Sueldo Neto"
+      bajada="Cuánto te queda en mano de tu sueldo bruto."
+      calculadora={<CalculadoraSueldoNeto />}
+      faqs={faqs}
+      disclaimer="Cálculo estimado con fines informativos. No incluye Impuesto a las Ganancias. Para tu liquidación final consultá tu recibo de sueldo oficial."
+    >
+      <section className="content">
+        <h2>¿Cómo paso de sueldo bruto a neto?</h2>
+        <p>
+          El <strong>sueldo bruto</strong> es el total que figura arriba en tu
+          recibo. El <strong>sueldo neto</strong> (o "en mano") es lo que
+          realmente cobrás después de los descuentos obligatorios de ley.
+        </p>
+        <div className="formula-box">
+          Sueldo neto = <b>Sueldo bruto</b> − 17% (descuentos de ley)
         </div>
-      </header>
+        <p>Esos descuentos se reparten así:</p>
+        <ul>
+          <li>Jubilación: <strong>11%</strong></li>
+          <li>Ley 19.032 (PAMI / INSSJP): <strong>3%</strong></li>
+          <li>Obra social: <strong>3%</strong></li>
+        </ul>
+      </section>
 
-      <main className="container">
-        <CalculadoraSueldoNeto />
-
-        <section className="content">
-          <h2>¿Cómo paso de sueldo bruto a neto?</h2>
-          <p>
-            El <strong>sueldo bruto</strong> es el total que figura arriba en tu
-            recibo. El <strong>sueldo neto</strong> (o "en mano") es lo que
-            realmente cobrás después de los descuentos obligatorios de ley.
-          </p>
-          <div className="formula-box">
-            Sueldo neto = <b>Sueldo bruto</b> − 17% (descuentos de ley)
-          </div>
-          <p>Esos descuentos se reparten así:</p>
-          <ul style={{ margin: "0 0 12px 20px", color: "#334155" }}>
-            <li>Jubilación: <strong>11%</strong></li>
-            <li>Ley 19.032 (PAMI / INSSJP): <strong>3%</strong></li>
-            <li>Obra social: <strong>3%</strong></li>
-          </ul>
-        </section>
-
-        <section className="content">
-          <h2>Ejemplo práctico</h2>
-          <p>
-            Si tu sueldo bruto es de <strong>$1.000.000</strong>, los descuentos
-            de ley se calculan sobre ese monto:
-          </p>
-          <table className="breakdown">
-            <tbody>
-              <tr>
-                <td>Sueldo bruto</td>
-                <td className="amt">$1.000.000</td>
-              </tr>
-              <tr>
-                <td>Jubilación</td>
-                <td className="pct">11%</td>
-              </tr>
-              <tr>
-                <td>Ley 19.032 (PAMI)</td>
-                <td className="pct">3%</td>
-              </tr>
-              <tr>
-                <td>Obra social</td>
-                <td className="pct">3%</td>
-              </tr>
-              <tr>
-                <td>Total descontado</td>
-                <td className="amt">− $170.000</td>
-              </tr>
-              <tr className="total-row">
-                <td>Sueldo neto (en mano)</td>
-                <td className="amt">$830.000</td>
-              </tr>
-            </tbody>
-          </table>
-          <p>
-            Es decir, sobre un bruto de un millón cobrás{" "}
-            <strong>$830.000 en mano</strong>, siempre que tu sueldo no supere el
-            mínimo del Impuesto a las Ganancias.
-          </p>
-        </section>
-
-        <AdSlot slot="inline" />
-
-        <section className="content faq">
-          <h2>Preguntas frecuentes</h2>
-          {faqs.map((f) => (
-            <details key={f.q}>
-              <summary>{f.q}</summary>
-              <p>{f.a}</p>
-            </details>
-          ))}
-        </section>
-
-        <h2 style={{ fontSize: 18, margin: "10px 0 0" }}>Otras calculadoras</h2>
-        <ToolsNav actual="/calculadora-sueldo-neto" />
-
-        <AdSlot slot="bottom" />
-      </main>
-
-      <SiteFooter
-        nombre="Calculadora de Sueldo Neto"
-        disclaimer="Cálculo estimado con fines informativos. No incluye Impuesto a las Ganancias. Para tu liquidación final consultá tu recibo de sueldo oficial."
-      />
-    </>
+      <section className="content">
+        <h2>Ejemplo práctico</h2>
+        <p>
+          Si tu sueldo bruto es de <strong>$1.000.000</strong>, los descuentos
+          de ley se calculan sobre ese monto:
+        </p>
+        <table className="breakdown">
+          <tbody>
+            <tr>
+              <th scope="row">Sueldo bruto</th>
+              <td>$1.000.000</td>
+            </tr>
+            <tr>
+              <th scope="row">Jubilación</th>
+              <td>11%</td>
+            </tr>
+            <tr>
+              <th scope="row">Ley 19.032 (PAMI)</th>
+              <td>3%</td>
+            </tr>
+            <tr>
+              <th scope="row">Obra social</th>
+              <td>3%</td>
+            </tr>
+            <tr>
+              <th scope="row">Total descontado</th>
+              <td>− $170.000</td>
+            </tr>
+            <tr className="total-row">
+              <th scope="row">Sueldo neto (en mano)</th>
+              <td>$830.000</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Es decir, sobre un bruto de un millón cobrás{" "}
+          <strong>$830.000 en mano</strong>, siempre que tu sueldo no supere el
+          mínimo del Impuesto a las Ganancias.
+        </p>
+      </section>
+    </PaginaCalculadora>
   );
 }

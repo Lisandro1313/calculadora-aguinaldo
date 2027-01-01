@@ -1,41 +1,20 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { siteConfig } from "@/site.config";
 import SiteNav from "@/components/SiteNav";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: "Calculadora de Aguinaldo 2026 | Cuánto cobro de SAC (Argentina)",
-  description:
-    "Calculá tu aguinaldo (SAC) 2026 gratis y al instante. Ingresá tu mejor sueldo del semestre y descubrí cuánto te corresponde de aguinaldo en Argentina. Fórmula oficial y aguinaldo proporcional.",
-  keywords: [
-    "calculadora de aguinaldo",
-    "aguinaldo 2026",
-    "como calcular el aguinaldo",
-    "SAC",
-    "aguinaldo proporcional",
-    "cuanto cobro de aguinaldo",
-    "sueldo anual complementario",
-    "aguinaldo argentina",
+  title: "Calculadoras Laborales",
+  twitter: { card: "summary" },
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f2f5f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#101613" },
   ],
-  authors: [{ name: "Calculadora de Aguinaldo" }],
-  alternates: { canonical: "/" },
-  openGraph: {
-    title: "Calculadora de Aguinaldo 2026 (Argentina) — Gratis y al instante",
-    description:
-      "Ingresá tu mejor sueldo del semestre y calculá cuánto cobrás de aguinaldo. Incluye aguinaldo proporcional.",
-    url: siteConfig.url,
-    siteName: "Calculadora de Aguinaldo",
-    locale: "es_AR",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Calculadora de Aguinaldo 2026 (Argentina)",
-    description:
-      "Calculá tu aguinaldo gratis al instante. Fórmula oficial y proporcional.",
-  },
-  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({

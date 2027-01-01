@@ -1,7 +1,33 @@
-import Calculadora from "@/components/Calculadora";
-import ToolsNav from "@/components/ToolsNav";
-import AdSlot from "@/components/AdSlot";
-import SiteFooter from "@/components/SiteFooter";
+import type { Metadata } from "next";
+import CalculadoraAguinaldo from "@/components/CalculadoraAguinaldo";
+import PaginaCalculadora from "@/components/PaginaCalculadora";
+import { siteConfig } from "@/site.config";
+
+export const metadata: Metadata = {
+  title: `Calculadora de Aguinaldo ${siteConfig.anio} | Cuánto cobro de SAC (Argentina)`,
+  description:
+    `Calculá tu aguinaldo (SAC) ${siteConfig.anio} gratis y al instante. Ingresá tu mejor sueldo del semestre y descubrí cuánto te corresponde de aguinaldo en Argentina. Fórmula oficial y aguinaldo proporcional.`,
+  keywords: [
+    "calculadora de aguinaldo",
+    `aguinaldo ${siteConfig.anio}`,
+    "como calcular el aguinaldo",
+    "SAC",
+    "aguinaldo proporcional",
+    "cuanto cobro de aguinaldo",
+    "sueldo anual complementario",
+    "aguinaldo argentina",
+  ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: `Calculadora de Aguinaldo ${siteConfig.anio} (Argentina) — Gratis y al instante`,
+    description:
+      "Ingresá tu mejor sueldo del semestre y calculá cuánto cobrás de aguinaldo. Incluye aguinaldo proporcional.",
+    url: siteConfig.url,
+    siteName: "Calculadora de Aguinaldo",
+    locale: "es_AR",
+    type: "website",
+  },
+};
 
 const faqs = [
   {
@@ -9,12 +35,12 @@ const faqs = [
     a: "El aguinaldo (SAC) equivale al 50% de la mejor remuneración mensual bruta que cobraste dentro del semestre. Por ejemplo, si tu mejor sueldo fue de $800.000, tu aguinaldo será de $400.000. Si no trabajaste el semestre completo, se calcula de forma proporcional a los días trabajados.",
   },
   {
-    q: "¿Cuándo se paga el aguinaldo 2026?",
-    a: "La primera cuota (SAC) se paga hasta el 30 de junio y corresponde al primer semestre (enero–junio). La segunda cuota se paga hasta el 18 de diciembre y corresponde al segundo semestre (julio–diciembre). El empleador tiene un período de gracia de hasta 4 días hábiles.",
+    q: `¿Cuándo se paga el aguinaldo ${siteConfig.anio}?`,
+    a: "La primera cuota (SAC) se paga hasta el 30 de junio y corresponde al primer semestre (enero–junio). La segunda cuota se paga hasta el 18 de diciembre y corresponde al segundo semestre (julio–diciembre).",
   },
   {
     q: "¿Qué es el aguinaldo proporcional?",
-    a: "Si ingresaste a trabajar empezado el semestre, o renunciaste antes de que termine, no te corresponde el aguinaldo completo sino una parte proporcional a los días efectivamente trabajados. La cuenta es: (mejor sueldo ÷ 2) × (días trabajados ÷ días del semestre).",
+    a: "Si entraste con el semestre empezado, te corresponde la parte proporcional a los días trabajados: (mejor sueldo ÷ 2) × (días trabajados ÷ días del semestre). Si dejás el trabajo antes de que termine, es la doceava parte de todo lo que ganaste en ese semestre (art. 123 LCT).",
   },
   {
     q: "¿El aguinaldo se calcula sobre el sueldo bruto o neto?",
@@ -31,138 +57,85 @@ const faqs = [
 ];
 
 export default function Home() {
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
-
-  const appJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: "Calculadora de Aguinaldo 2026",
-    applicationCategory: "FinanceApplication",
-    operatingSystem: "Web",
-    offers: { "@type": "Offer", price: "0", priceCurrency: "ARS" },
-    description:
-      "Calculá tu aguinaldo (SAC) en Argentina de forma gratuita e instantánea.",
-  };
-
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(appJsonLd) }}
-      />
-
-      <header className="site-header">
-        <div className="container">
-          <span className="badge">🇦🇷 Argentina · 2026</span>
-          <h1>Calculadora de Aguinaldo</h1>
-          <p>
-            Averiguá en segundos cuánto cobrás de aguinaldo (SAC). Gratis, sin
-            registro y al instante.
-          </p>
+    <PaginaCalculadora
+      ruta="/"
+      titulo="Calculadora de Aguinaldo"
+      bajada="Cuánto te corresponde de aguinaldo (SAC), en bruto y en mano."
+      calculadora={<CalculadoraAguinaldo />}
+      faqs={faqs}
+      disclaimer="Este sitio ofrece un cálculo estimado con fines informativos. Para tu liquidación final consultá a tu empleador, contador o el recibo de sueldo oficial."
+    >
+      <section className="content">
+        <h2>¿Cómo se calcula el aguinaldo?</h2>
+        <p>
+          El <strong>aguinaldo</strong> o <strong>SAC</strong> (Sueldo Anual
+          Complementario) es un sueldo extra que en Argentina se paga en dos
+          cuotas al año. Cada cuota equivale al <strong>50% de la mejor
+          remuneración mensual bruta</strong> que cobraste dentro del
+          semestre correspondiente.
+        </p>
+        <div className="formula-box">
+          Aguinaldo = <b>Mejor sueldo bruto del semestre</b> ÷ 2
         </div>
-      </header>
+        <p>
+          Si entraste con el semestre empezado, corresponde el{" "}
+          <strong>aguinaldo proporcional</strong>:
+        </p>
+        <div className="formula-box">
+          (<b>Mejor sueldo</b> ÷ 2) × (<b>días trabajados</b> ÷ días del semestre)
+        </div>
+        <p>
+          Y si dejás el trabajo antes de que termine, sea por renuncia o despido, la ley
+          toma todo lo que ganaste en ese semestre (art. 123):
+        </p>
+        <div className="formula-box">
+          <b>Total bruto ganado en el semestre</b> ÷ 12
+        </div>
+        <p>
+          Con sueldos parejos, las dos cuentas dan casi lo mismo.
+        </p>
+      </section>
 
-      <main className="container">
-        <Calculadora />
+      <section className="content">
+        <h2>Ejemplo práctico</h2>
+        <p>
+          Supongamos que trabajaste todo el semestre y tu mejor sueldo bruto
+          fue de <strong>$900.000</strong>. El aguinaldo se calcula así:
+        </p>
+        <div className="formula-box">
+          $900.000 ÷ 2 = <b>$450.000</b> de aguinaldo bruto
+        </div>
+        <p>
+          Ese es el monto bruto. Como al SAC se le aplican los descuentos de
+          ley (17%: jubilación, PAMI y obra social), en mano cobrarías
+          aproximadamente <strong>$373.500</strong>:
+        </p>
+        <div className="formula-box">
+          $450.000 − 17% = <b>$373.500</b> aproximados en mano
+        </div>
+        <p>
+          Y si solo trabajaste, por ejemplo, <strong>90 de los 181 días</strong>{" "}
+          del semestre, el aguinaldo proporcional sería: ($900.000 ÷ 2) × (90 ÷
+          181) = <strong>$223.757</strong> brutos.
+        </p>
+      </section>
 
-        <section className="content">
-          <h2>¿Cómo se calcula el aguinaldo?</h2>
-          <p>
-            El <strong>aguinaldo</strong> o <strong>SAC</strong> (Sueldo Anual
-            Complementario) es un sueldo extra que en Argentina se paga en dos
-            cuotas al año. Cada cuota equivale al <strong>50% de la mejor
-            remuneración mensual bruta</strong> que cobraste dentro del
-            semestre correspondiente.
-          </p>
-          <div className="formula-box">
-            Aguinaldo = <b>Mejor sueldo bruto del semestre</b> ÷ 2
-          </div>
-          <p>
-            Si no trabajaste el semestre completo (porque ingresaste o te fuiste
-            en el medio), corresponde el <strong>aguinaldo proporcional</strong>
-            :
-          </p>
-          <div className="formula-box">
-            Aguinaldo proporcional = (<b>Mejor sueldo</b> ÷ 2) × (
-            <b>días trabajados</b> ÷ días del semestre)
-          </div>
-        </section>
-
-        <section className="content">
-          <h2>Ejemplo práctico</h2>
-          <p>
-            Supongamos que trabajaste todo el semestre y tu mejor sueldo bruto
-            fue de <strong>$900.000</strong>. El aguinaldo se calcula así:
-          </p>
-          <div className="formula-box">
-            $900.000 ÷ 2 = <b>$450.000</b> de aguinaldo bruto
-          </div>
-          <p>
-            Ese es el monto bruto. Como al SAC se le aplican los descuentos de
-            ley (17%: jubilación, PAMI y obra social), en mano cobrarías
-            aproximadamente <strong>$373.500</strong>:
-          </p>
-          <div className="formula-box">
-            $450.000 − 17% = <b>$373.500</b> aproximados en mano
-          </div>
-          <p>
-            Y si solo trabajaste, por ejemplo, <strong>90 de los 181 días</strong>{" "}
-            del semestre, el aguinaldo proporcional sería: ($900.000 ÷ 2) × (90 ÷
-            181) = <strong>$223.756</strong> brutos.
-          </p>
-        </section>
-
-        <AdSlot slot="inline" />
-
-        <section className="content">
-          <h2>¿Cuándo se cobra el aguinaldo en 2026?</h2>
-          <p>
-            La ley establece dos pagos al año:
-          </p>
-          <h3>🗓️ Primera cuota — hasta el 30 de junio</h3>
-          <p>
-            Corresponde al primer semestre (enero a junio). Es la que están
-            cobrando todos ahora.
-          </p>
-          <h3>🗓️ Segunda cuota — hasta el 18 de diciembre</h3>
-          <p>
-            Corresponde al segundo semestre (julio a diciembre), justo antes de
-            las fiestas.
-          </p>
-        </section>
-
-        <section className="content faq">
-          <h2>Preguntas frecuentes</h2>
-          {faqs.map((f) => (
-            <details key={f.q}>
-              <summary>{f.q}</summary>
-              <p>{f.a}</p>
-            </details>
-          ))}
-        </section>
-
-        <h2 style={{ fontSize: 18, margin: "10px 0 0" }}>Otras calculadoras</h2>
-        <ToolsNav actual="/" />
-
-        <AdSlot slot="bottom" />
-      </main>
-
-      <SiteFooter
-        nombre="Calculadora de Aguinaldo"
-        disclaimer="Este sitio ofrece un cálculo estimado con fines informativos. Para tu liquidación final consultá a tu empleador, contador o el recibo de sueldo oficial."
-      />
-    </>
+      <section className="content">
+        <h2>¿Cuándo se cobra el aguinaldo?</h2>
+        <p>
+          La ley establece dos pagos al año:
+        </p>
+        <h3>Primera cuota — hasta el 30 de junio</h3>
+        <p>
+          Corresponde al primer semestre (enero a junio).
+        </p>
+        <h3>Segunda cuota — hasta el 18 de diciembre</h3>
+        <p>
+          Corresponde al segundo semestre (julio a diciembre), justo antes de
+          las fiestas.
+        </p>
+      </section>
+    </PaginaCalculadora>
   );
 }
